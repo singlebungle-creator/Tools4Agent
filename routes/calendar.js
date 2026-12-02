@@ -4,6 +4,10 @@ const fs=require('fs');
 
 const template=require('../lib/template.js');
 
+const bodyParser=require('body-parser');
+
+router.use(bodyParser.urlencoded({extended: false}));
+
 router.get('/', (req,res) => {
 	var fileDict={};
 	fs.readdir('./data/calendar', (err, filelist) => {

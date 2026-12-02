@@ -6,6 +6,9 @@ const sanitizeHtml=require('sanitize-html');
 
 const template =require('../lib/template.js');
 
+const bodyParser=require('body-parser');
+
+router.use(bodyParser.urlencoded({extended: false}));
 router.get('*splat', (req,res,next) => {
 	fs.readdir('./data/notice', (err, filelist) => {
 		req.list=filelist;
@@ -24,7 +27,7 @@ router.get('/', (req,res) => {
 router.get('/create', (req,res) => {
 	var title='글쓰기';
 	var html=template.html(title, '', `
-	<form action'/notice/create', method='POST'>
+	<form action='/notice/create', method='POST'>
 	<p><input type='text' name='title' placeholder='title'></p>
 	<p><textarea name='description' placeholder='description'></textarea></p>
 	<p><input type='submit'></p>
@@ -35,7 +38,6 @@ router.get('/create', (req,res) => {
 
 router.post('/create', (req,res) => {
 	var post=req.body;
-	console.log(post);
 	var title=post.title;
 	var description=post.description;
 	fs.writeFile(`data/notice/${title}`, description, 'utf-8', (err) => {

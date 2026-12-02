@@ -23,15 +23,15 @@ const upload=multer({
 		},
 		filename: (req,file,done) => {
 			const ext=path.extname(file.originalname);
-			console.log(`ext: ${ext}`);
 			done(null, Date.now()+path.basename(file.originalname, ext)+ext);
 		}
 	}),
-	limits: { fileSize: 5*1024*1024 }
+	limits: { fileSize: 50*1024*1024 }
 });
 
 router.get('/', (req,res) => {
 	fs.readdir('./data/fileUpload', (err, filelist) => {
+		console.log(filelist);
 		var list=template.fileList(filelist);
 		var title='파일 공유';
 		var html=template.html(title,`
@@ -47,8 +47,14 @@ router.get('/upload', (req,res) => {
 	res.send(html);
 });
 
-router.post('/upload', upload.array('files'), (req,res,next) => {
-	res.redirect('/tools/fileUpload');
+router.post('/upload', (req,res) => {
+	upload.array('file')(req,res, (err) => {
+		if (err) {
+			console.error('multer 오류: ', err);
+			return res.status(400).send(err.message);
+		}
+		res.redirect('/tools/fileUpload');
+	});
 });
 
 router.get('/download/:fileName', (req,res,next) => {

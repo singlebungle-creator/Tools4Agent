@@ -1,0 +1,52 @@
+from openpyxl import Workbook
+
+def configuration():
+    isSex=input("성별질문 {y/n}\n>> ")
+    questLen=input("질문 수는?\n>> ")
+    return isSex, questLen
+
+while True:
+    config=configuration()
+
+    if config[0]=='y':
+        list=[[0,0]]
+        break
+    elif config[0]=='n':
+        list=[[0,0,0,0,0]]
+        break
+    else:
+        print("잘못된 입력값입니다")
+        continue
+
+_questLen=int(config[1])
+
+for i in range (0,_questLen-1):
+    list.append([0,0,0,0,0])
+
+rangeErr=0
+while True:
+    ipt=input("=> ")
+    if ipt=="q":
+        break
+    
+    if len(ipt)!=_questLen:
+        print("잘못된 입력값입니다.(길이)")
+        continue
+    for i in range (0,_questLen):
+        if int(ipt[i])<1 or int(ipt[i])>len(list[i]):
+            rangeErr=1
+    if rangeErr==1:
+        continue
+    
+    for i in range(0,_questLen):
+        list[i][int(ipt[i])-1]+=1
+        print(list[i])
+        
+wb=Workbook()
+ws=wb.active
+ws.title="설문 결과"
+
+for i in range(0,_questLen):
+    ws.append(list[i])
+wb.save("결과.xlsx")
+
